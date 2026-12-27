@@ -1,6 +1,8 @@
 <div align="center">
 
-# 💬 TMessage
+<img src="docs/assets/logo.png" alt="TMessage Logo" width="120" height="120">
+
+# TMessage
 
 **把聊天服务器搬回自己家**
 
