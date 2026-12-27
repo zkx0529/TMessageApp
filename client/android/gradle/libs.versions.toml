@@ -1,0 +1,14 @@
+# 华为 AGC 插件（agcp）apply 时要从名为 libs 的 version catalog 读取 AGP 版本，
+# 否则报 "Catalog named libs doesn't exist" / "No value present"。
+# 本工程其余版本仍写在 build.gradle.kts 里；这里的 agp 必须与
+# settings.gradle.kts 里 com.android.application 的版本保持一致。
+[versions]
+agp = "9.3.1"
+agcp = "1.9.6.301"
+
+[libraries]
+android-gradle-plugin = { group = "com.android.tools.build", name = "gradle", version.ref = "agp" }
+agcp = { group = "com.huawei.agconnect", name = "agcp", version.ref = "agcp" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }

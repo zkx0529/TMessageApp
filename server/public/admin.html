@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1f2a37">
+<meta name="description" content="TMessage 服务器管理面板">
+<title>TMessage · 管理面板</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+
+<!-- ============ 登录视图 ============ -->
+<div class="login-wrap" id="loginView">
+  <div class="login-card">
+    <div class="login-logo">T</div>
+    <h1 class="login-title">TMessage 管理面板</h1>
+    <p class="login-sub">仅限服务器管理员登录</p>
+    <form id="loginForm" autocomplete="on">
+      <label class="field">
+        <span class="field-label">用户名</span>
+        <input class="input" id="loginUsername" name="username" type="text" autocomplete="username" required placeholder="管理员用户名">
+      </label>
+      <label class="field">
+        <span class="field-label">密码</span>
+        <input class="input" id="loginPassword" name="password" type="password" autocomplete="current-password" required placeholder="登录密码">
+      </label>
+      <div class="form-error" id="loginError" hidden></div>
+      <button class="btn btn-primary btn-block" id="loginBtn" type="submit">登 录</button>
+    </form>
+    <p class="login-foot"><a href="/">← 返回聊天</a></p>
+  </div>
+</div>
+
+<!-- ============ 面板视图 ============ -->
+<div class="layout" id="appView" hidden>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-logo">T</div>
+      <div class="brand-text">
+        <div class="brand-name" id="brandName">TMessage</div>
+        <div class="brand-sub">管理面板</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav" id="sidebarNav">
+      <button type="button" class="nav-item active" data-page="dashboard"><span class="nav-ico">▦</span>仪表盘</button>
+      <button type="button" class="nav-item" data-page="users"><span class="nav-ico">👥</span>用户管理</button>
+      <button type="button" class="nav-item" data-page="groups"><span class="nav-ico">🫂</span>群管理</button>
+      <button type="button" class="nav-item" data-page="join"><span class="nav-ico">🔗</span>邀请加入</button>
+      <button type="button" class="nav-item" data-page="settings"><span class="nav-ico">⚙</span>服务器设置</button>
+      <button type="button" class="nav-item" data-page="backup"><span class="nav-ico">🗄</span>消息与备份</button>
+      <button type="button" class="nav-item" data-page="audit"><span class="nav-ico">📋</span>审计日志</button>
+    </nav>
+    <div class="sidebar-foot">
+      <a class="nav-item nav-link" href="/"><span class="nav-ico">💬</span>返回聊天</a>
+    </div>
+  </aside>
+  <div class="sidebar-mask" id="sidebarMask" hidden></div>
+
+  <div class="main">
+    <header class="topbar">
+      <button type="button" class="icon-btn menu-btn" id="menuBtn" aria-label="打开菜单">☰</button>
+      <h2 class="topbar-title" id="pageTitle">仪表盘</h2>
+      <div class="topbar-right">
+        <span class="admin-chip" id="adminChip"></span>
+        <button type="button" class="btn btn-ghost btn-sm" id="logoutBtn">退出登录</button>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- ===== 仪表盘 ===== -->
+      <section class="page" id="page-dashboard">
+        <div class="cards" id="overviewCards"></div>
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>消息按类型统计</h3>
+              <button type="button" class="btn btn-ghost btn-sm" data-refresh="dashboard">刷新</button>
+            </div>
+            <div id="msgTypeBars" class="bars"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>发布公告</h3></div>
+            <p class="hint">发布后立即推送给当前在线用户（与「服务器设置」里的欢迎公告不同：欢迎公告是新用户/登录时展示的固定文案）。</p>
+            <textarea class="input textarea" id="announceText" rows="3" maxlength="500" placeholder="输入要推送给在线用户的公告内容…"></textarea>
+            <div class="panel-actions">
+              <button type="button" class="btn btn-primary" id="announceBtn">发布公告</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 用户管理 ===== -->
+      <section class="page" id="page-users" hidden>
+        <div class="panel">
+          <div class="panel-head wrap">
+            <h3>用户列表 <span class="count-badge" id="userCount"></span></h3>
+            <div class="toolbar">
+              <input class="input search-input" id="userSearch" type="search" placeholder="搜索用户名 / 昵称">
+              <button type="button" class="btn btn-ghost" id="userSearchBtn">搜索</button>
+              <button type="button" class="btn btn-primary" id="createUserBtn">＋ 创建用户</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="table" id="userTable">
+              <thead>
+                <tr>
+                  <th>用户</th><th>用户名</th><th>角色</th><th>状态</th>
+                  <th>在线</th><th>注册时间</th><th>最后活跃</th><th class="th-actions">操作</th>
+                </tr>
+              </thead>
+              <tbody id="userTbody"></tbody>
+            </table>
+          </div>
+          <div class="empty" id="userEmpty" hidden>暂无符合条件的用户</div>
+        </div>
+      </section>
+
+      <!-- ===== 群管理 ===== -->
+      <section class="page" id="page-groups" hidden>
+        <div class="panel privacy-note">
+          <strong>隐私说明：</strong>本页只展示群的成员数、消息数等统计信息，<strong>不提供查看群聊正文的功能</strong>，管理员无法通过面板阅读任何群的聊天内容。
+        </div>
+        <div class="panel">
+          <div class="panel-head wrap">
+            <h3>群列表 <span class="count-badge" id="groupCount"></span></h3>
+            <button type="button" class="btn btn-ghost btn-sm" data-refresh="groups">刷新</button>
+          </div>
+          <div class="table-wrap">
+            <table class="table" id="groupTable">
+              <thead>
+                <tr>
+                  <th>群名</th><th>群主</th><th>成员数</th><th>消息数</th>
+                  <th>状态</th><th>创建时间</th><th class="th-actions">操作</th>
+                </tr>
+              </thead>
+              <tbody id="groupTbody"></tbody>
+            </table>
+          </div>
+          <div class="empty" id="groupEmpty" hidden>暂无群聊</div>
+        </div>
+      </section>
+
+      <!-- ===== 邀请加入 ===== -->
+      <section class="page" id="page-join" hidden>
+        <div class="panel">
+          <div class="panel-head wrap">
+            <h3>邀请加入</h3>
+            <button type="button" class="btn btn-ghost btn-sm" data-refresh="join">刷新</button>
+          </div>
+          <p class="hint">把下方二维码或加入链接发给新成员：用 TMessage App 扫码（或打开链接）即可自动填入服务器地址与邀请码，注册后加入本服务器。</p>
+          <div class="join-wrap">
+            <div class="qr-box">
+              <img class="qr-img" id="joinQrImg" alt="加入服务器二维码" width="220" height="220">
+              <div class="qr-error" id="joinQrError" hidden>二维码加载失败，请点「刷新」重试</div>
+              <a class="btn btn-primary" id="downloadQrBtn" href="/api/admin/join-qr.svg" download="tmessage-join-qr.svg">下载二维码</a>
+            </div>
+            <div class="join-fields">
+              <div class="field">
+                <span class="field-label">加入链接</span>
+                <div class="invite-row">
+                  <input class="input join-link" id="joinUrl" type="text" readonly placeholder="加载中…">
+                  <button type="button" class="btn btn-ghost" id="copyJoinUrlBtn">复制链接</button>
+                </div>
+                <span class="hint">适合发到微信 / 浏览器打开。</span>
+              </div>
+              <div class="field">
+                <span class="field-label">加入 URI</span>
+                <div class="invite-row">
+                  <input class="input join-link" id="joinUri" type="text" readonly placeholder="加载中…">
+                  <button type="button" class="btn btn-ghost" id="copyJoinUriBtn">复制 URI</button>
+                </div>
+                <span class="hint">二维码内编码的即是此 URI，App 扫码后按此连接服务器。</span>
+              </div>
+              <div class="field">
+                <span class="field-label">服务器地址 / 当前邀请码</span>
+                <div class="join-meta mono" id="joinMeta">—</div>
+              </div>
+              <p class="hint join-warn">注意：在「服务器设置」中<strong>重置邀请码后，旧二维码与旧链接立即失效</strong>，本页会自动刷新为新二维码，请重新下载后再分发。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 服务器设置 ===== -->
+      <section class="page" id="page-settings" hidden>
+        <div class="panel">
+          <div class="panel-head"><h3>服务器设置</h3></div>
+          <form id="settingsForm">
+            <label class="field">
+              <span class="field-label">服务器名称</span>
+              <input class="input" id="setServerName" type="text" maxlength="50" placeholder="例如：家庭聊天服务器">
+            </label>
+            <div class="field">
+              <span class="field-label">主题色</span>
+              <div class="color-row">
+                <input class="color-input" id="setThemeColor" type="color" value="#07c160">
+                <input class="input color-text" id="setThemeColorText" type="text" maxlength="7" placeholder="#07c160" spellcheck="false">
+                <span class="color-preview" id="themePreview">预览按钮</span>
+              </div>
+            </div>
+            <label class="field">
+              <span class="field-label">欢迎公告</span>
+              <textarea class="input textarea" id="setAnnouncement" rows="3" maxlength="500" placeholder="新用户注册 / 登录时展示的欢迎文案（留空则不展示）"></textarea>
+              <span class="hint">这是固定展示的欢迎文案；要即时推送给在线用户，请到仪表盘「发布公告」。</span>
+            </label>
+            <div class="field">
+              <span class="field-label">注册模式</span>
+              <div class="radio-group" id="regModeGroup">
+                <label class="radio-item"><input type="radio" name="registrationMode" value="open"> 开放注册<span class="radio-desc">任何人可直接注册</span></label>
+                <label class="radio-item"><input type="radio" name="registrationMode" value="invite"> 邀请码注册<span class="radio-desc">需填写下方邀请码</span></label>
+                <label class="radio-item"><input type="radio" name="registrationMode" value="closed"> 关闭注册<span class="radio-desc">仅管理员可创建用户</span></label>
+              </div>
+            </div>
+            <div class="field">
+              <span class="field-label">邀请码</span>
+              <div class="invite-row">
+                <input class="input invite-code" id="inviteCode" type="text" readonly placeholder="（未生成）">
+                <button type="button" class="btn btn-ghost" id="copyInviteBtn">复制</button>
+                <button type="button" class="btn btn-ghost" id="resetInviteBtn">重置</button>
+              </div>
+              <span class="hint">重置后旧邀请码立即失效，「邀请加入」页的旧二维码与旧链接也随之失效，需重新下载新二维码。</span>
+            </div>
+            <label class="field">
+              <span class="field-label">单文件上传上限（MB）</span>
+              <input class="input input-narrow" id="setMaxUploadMB" type="number" min="1" max="2048" step="1" placeholder="例如：50">
+            </label>
+            <div class="panel-actions">
+              <button type="submit" class="btn btn-primary" id="saveSettingsBtn">保存设置</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ===== 消息与备份 ===== -->
+      <section class="page" id="page-backup" hidden>
+        <div class="panel privacy-note">
+          <strong>隐私说明：</strong>本面板只提供消息数量与类型统计，<strong>不提供查看用户私聊正文的功能</strong>，管理员无法通过面板阅读任何人的聊天内容。
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <h3>消息统计</h3>
+            <button type="button" class="btn btn-ghost btn-sm" data-refresh="backup">刷新</button>
+          </div>
+          <div class="cards cards-sm" id="backupStatCards"></div>
+          <div id="backupMsgBars" class="bars"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head wrap">
+            <h3>数据备份</h3>
+            <button type="button" class="btn btn-primary" id="createBackupBtn">＋ 创建备份</button>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr><th>备份文件</th><th>创建时间</th><th>大小</th><th class="th-actions">操作</th></tr>
+              </thead>
+              <tbody id="backupTbody"></tbody>
+            </table>
+          </div>
+          <div class="empty" id="backupEmpty" hidden>暂无备份，点击「创建备份」生成第一个备份</div>
+        </div>
+      </section>
+
+      <!-- ===== 审计日志 ===== -->
+      <section class="page" id="page-audit" hidden>
+        <div class="panel">
+          <div class="panel-head">
+            <h3>审计日志</h3>
+            <button type="button" class="btn btn-ghost btn-sm" data-refresh="audit">刷新</button>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr><th>时间</th><th>管理员</th><th>操作</th><th>详情</th></tr>
+              </thead>
+              <tbody id="auditTbody"></tbody>
+            </table>
+          </div>
+          <div class="empty" id="auditEmpty" hidden>暂无审计记录</div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<!-- ============ 通用弹窗 ============ -->
+<div class="modal-overlay" id="modalOverlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <h3 id="modalTitle"></h3>
+      <button type="button" class="icon-btn" id="modalClose" aria-label="关闭">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot" id="modalFoot"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="/js/admin.js"></script>
+</body>
+</html>

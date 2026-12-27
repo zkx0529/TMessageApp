@@ -1,0 +1,14 @@
+{
+  "description": "TMessage 服务端（Node.js + node:sqlite，零第三方依赖，支持 Windows 服务化）",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "main": "server.js",
+  "name": "tmessage-server",
+  "private": true,
+  "scripts": {
+    "start": "node --no-warnings server.js",
+    "test": "node --no-warnings test/smoke.mjs"
+  },
+  "version": "2.2.0"
+}

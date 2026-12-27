@@ -1,0 +1,25 @@
+# secrets / local config
+**/key.properties
+**/*.keystore
+**/*.jks
+**/agconnect-services.json
+**/push.json
+.env
+.env.*
+**/local.properties
+# runtime data
+server/data/
+server/uploads/
+server/logs/
+**/backups/
+*.db
+*.db-wal
+*.db-shm
+# build
+client/build/
+client/.dart_tool/
+**/node_modules/
+releases/
+.workbuddy/
+
+client/android/.gradle/
