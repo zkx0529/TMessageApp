@@ -74,7 +74,8 @@ function loadHuaweiConfig() {
   let fileCfg = null;
   try {
     if (fs.existsSync(configPath)) {
-      const parsed = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+      // 剥 UTF-8 BOM：Windows 记事本保存的 push.json 常带 BOM，JSON.parse 会报错
+      const parsed = JSON.parse(fs.readFileSync(configPath, 'utf8').replace(/^\uFEFF/, ''));
       // 模板是 {huawei:{...}}；也容忍直接平铺 {appId,clientId,clientSecret}
       fileCfg = (parsed && typeof parsed === 'object' && parsed.huawei) || parsed;
     }
