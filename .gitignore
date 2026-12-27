@@ -23,3 +23,6 @@ releases/
 .workbuddy/
 
 client/android/.gradle/
+key-backup/
+client/windows/flutter/ephemeral/
+client/android/.kotlin/
